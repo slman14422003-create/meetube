@@ -1088,6 +1088,11 @@ public class AppDialogUtil {
             return;
         }
 
+        if (!com.liskovsoft.youtubeapi.service.YouTubeSignInService.instance().isSigned()) {
+            showLocalPlaylistDialog(context, video);
+            return;
+        }
+
         MediaItemService itemManager = YouTubeMediaItemService.instance();
 
         Disposable playlistsInfoAction = itemManager.getPlaylistsInfoObserve(video.videoId)
@@ -1107,6 +1112,10 @@ public class AppDialogUtil {
         // An empty list built an empty sheet: a titled dialog with nothing in it and no hint that
         // signing in is what's missing, which reads as "there is no way to save a video".
         if (playlistInfos == null || playlistInfos.isEmpty()) {
+            if (!com.liskovsoft.youtubeapi.service.YouTubeSignInService.instance().isSigned()) {
+                showLocalPlaylistDialog(context, video);
+                return;
+            }
             MessageHelpers.showMessage(context, R.string.msg_sign_in_to_save);
             return;
         }
@@ -1115,6 +1124,55 @@ public class AppDialogUtil {
 
         appendPlaylistDialogContent(context, video, callback, dialogPresenter, playlistInfos);
         dialogPresenter.showDialog(context.getString(R.string.dialog_add_to_playlist), onFinish);
+    }
+
+    public static void showLocalPlaylistDialog(Context context, Video video) {
+        com.liskovsoft.smartyoutubetv2.common.misc.LocalPlaylists store =
+                com.liskovsoft.smartyoutubetv2.common.misc.LocalPlaylists.instance(context);
+        AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(context);
+
+        dialogPresenter.appendSingleButton(UiOptionItem.from(
+                context.getString(R.string.add_video_to_new_playlist),
+                optionItem -> {
+                    dialogPresenter.closeDialog();
+                    createLocalPlaylistWith(context, video);
+                }));
+
+        List<OptionItem> options = new ArrayList<>();
+        for (com.liskovsoft.smartyoutubetv2.common.misc.LocalPlaylists.Info info : store.all()) {
+            options.add(UiOptionItem.from(
+                    info.title,
+                    item -> {
+                        if (item.isSelected()) {
+                            store.add(info.id, video);
+                        } else {
+                            store.remove(info.id, video.videoId);
+                        }
+                    },
+                    store.contains(info.id, video.videoId)));
+        }
+        if (!options.isEmpty()) {
+            dialogPresenter.appendCheckedCategory(null, options);
+        }
+        dialogPresenter.showDialog(context.getString(R.string.dialog_add_to_playlist));
+    }
+
+    public static void createLocalPlaylistWith(Context context, Video video) {
+        SimpleEditDialog.show(
+                context,
+                context.getString(R.string.create_playlist),
+                context.getString(R.string.playlist_name_hint),
+                null,
+                newValue -> {
+                    com.liskovsoft.smartyoutubetv2.common.misc.LocalPlaylists store =
+                            com.liskovsoft.smartyoutubetv2.common.misc.LocalPlaylists.instance(context);
+                    String id = store.create(newValue);
+                    if (video != null && video.hasVideo()) {
+                        store.add(id, video);
+                    }
+                    MessageHelpers.showMessage(context, R.string.saved_to_playlists);
+                    return true;
+                });
     }
 
     /**

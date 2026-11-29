@@ -426,6 +426,10 @@ public abstract class BaseMenuPresenter extends BasePresenter<Void> {
 
     private void showCreatePlaylistDialog(Video video) {
         closeDialog();
+        if (video != null && video.hasVideo() && !com.liskovsoft.youtubeapi.service.YouTubeSignInService.instance().isSigned()) {
+            AppDialogUtil.createLocalPlaylistWith(getContext(), video);
+            return;
+        }
         SimpleEditDialog.show(
                 getContext(),
                 getContext().getString(R.string.create_playlist),

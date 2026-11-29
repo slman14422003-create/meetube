@@ -12,6 +12,7 @@ import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
@@ -22,6 +23,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMe
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelUploadsView;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.LocalPlaylists;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnComplete;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnError;
@@ -95,11 +97,61 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
 
     @Override
     public void onVideoItemClicked(Video item) {
+        if (isLocalPlaylistOpen() && item != null && item.hasVideo()) {
+            List<Video> all = LocalPlaylists.instance(getContext()).videos(mChannel.playlistId);
+            int index = 0;
+            for (int i = 0; i < all.size(); i++) {
+                if (Helpers.equals(all.get(i).videoId, item.videoId)) {
+                    index = i;
+                    break;
+                }
+            }
+            playLocalQueue(all.subList(index, all.size()));
+            return;
+        }
         VideoActionPresenter.instance(getContext()).apply(item);
+    }
+
+    public boolean isLocalPlaylistOpen() {
+        return mChannel != null && LocalPlaylists.isLocalId(mChannel.playlistId);
+    }
+
+    public void playLocalQueue(List<Video> ordered) {
+        if (ordered == null || ordered.isEmpty()) {
+            return;
+        }
+        Playlist queue = Playlist.instance();
+        queue.clear();
+        Video first = ordered.get(0);
+        first.fromQueue = true;
+        queue.setCurrent(first);
+        for (int i = 1; i < ordered.size(); i++) {
+            ordered.get(i).fromQueue = true;
+            queue.add(ordered.get(i));
+        }
+        VideoActionPresenter.instance(getContext()).apply(first);
+    }
+
+    private void showLocalItemMenu(Video item) {
+        com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter dialog =
+                com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter.instance(getContext());
+        dialog.appendSingleButton(com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem.from(
+                getContext().getString(R.string.action_playlist_remove),
+                optionItem -> {
+                    dialog.closeDialog();
+                    LocalPlaylists.instance(getContext()).remove(mChannel.playlistId, item.videoId);
+                    mBaseGroup = null;
+                    load(mChannel, false);
+                }));
+        dialog.showDialog(item.getTitle());
     }
 
     @Override
     public void onVideoItemLongClicked(Video item) {
+        if (isLocalPlaylistOpen()) {
+            showLocalItemMenu(item);
+            return;
+        }
         VideoMenuPresenter.instance(getContext()).showMenu(item, (videoItem, action) -> {
             if (action == VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST) {
                 removeItem(videoItem);
@@ -264,6 +316,16 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
     }
 
     private void load(Video item, boolean keepContentUntilLoaded) {
+        if (LocalPlaylists.isLocalId(item.playlistId)) {
+            if (getView() != null) {
+                getView().clear();
+            }
+            VideoGroup local = VideoGroup.from(LocalPlaylists.instance(getContext()).videos(item.playlistId));
+            local.setTitle(LocalPlaylists.instance(getContext()).title(item.playlistId));
+            mBaseGroup = local;
+            update(local);
+            return;
+        }
         // Liked music fix - not all videos displayed. The behavior with other playlists is buggy.
         if (Helpers.equals(item.playlistId, Video.PLAYLIST_LIKED_MUSIC)) {
             if (keepContentUntilLoaded && getView() != null) {
