@@ -277,6 +277,7 @@
     <string name="mobile_app_icon_pixel_play">Piksel oynat</string>
     <string name="mobile_app_icon_starry_night">Yıldızlı gece</string>
     <string name="mobile_app_icon_gta_vi">GTA VI</string>
+    <string name="mobile_app_icon_youtube">YouTube</string>
     <string name="mobile_settings_loader">Yükleme göstergesi</string>
     <string name="mobile_settings_font">Yazı tipi</string>
     <string name="mobile_settings_font_file">Kendi yazı tipi dosyanız</string>

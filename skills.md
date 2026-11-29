@@ -42,3 +42,15 @@ Regenerate the Home/MeeTune/Greeting profile: -e class com.newtube.benchmark.Hom
 - The runner had moved to ubuntu-26.04 (ubuntu-latest). Workflows now use ubuntu-24.04 (ci.yml, release.yml, update-components.yml) so the build does not depend on the moving image.
 - Build steps run Gradle with --stacktrace, and ci.yml/release.yml upload build/reports/problems and mobile/build/reports as artifact build-reports on failure, so the root cause is visible if it fails again.
 - Not verified here: no network, Gradle or SDK in the sandbox. If packaging still fails, read the stack trace from the new log and check the keystore secrets (SIGNING_KEY, KEY_STORE_PASSWORD, ALIAS, KEY_PASSWORD) and mobile/src/main/baseline-prof.txt wildcard rules first.
+
+## Step 7: playlists, icon, sheets, blur
+- Local playlists (signed-out): common/misc/LocalPlaylists (SharedPreferences JSON, ids LOCAL:<id>). AppDialogUtil.showAddToPlaylistDialog routes to showLocalPlaylistDialog when not signed in (also the empty-list path); createLocalPlaylistWith creates one and adds the video; BaseMenuPresenter.showCreatePlaylistDialog uses it signed-out; MobilePlaybackActivity Save button no longer blocked signed-out.
+- ChannelUploadsPresenter: load() builds a VideoGroup from the store for LOCAL ids; clicks build a Playlist.instance() queue (first video fromQueue=true) via playLocalQueue; long-press shows Remove from playlist. MobileChannelUploadsActivity: openerPlaylistId() is null for local ids (disables network features), Play all / Shuffle use the local queue, downloadAll is a no-op.
+- You page: addYouLocalPlaylists (My playlists + New playlist tiles, long-press rename/delete); rebuilt in onResume. Strings mobile_you_my_playlists / mobile_you_new_playlist (en, ar).
+- Icon: app_icon_youtube.png (mipmap-nodpi), alias com.newtube.mobile.icon.YouTube, AppIcon.YOUTUBE, AppPages option, string mobile_app_icon_youtube.
+- Sheets: MobileSheets.floatSheet (14dp sides, 8dp bottom, 70% max height) called from Haptics.watch before SheetGlass.frost; MobileAppDialogActivity content is an inset card, max height 0.55, slide distance includes bottom margin.
+- Blur: GlassView 4dp, GlassDrawable 6/14/12dp, SheetGlass radius 2, live copies every 200 ms, live blur 24; AmbientGlow default off.
+
+## Not verified (step 7)
+- Nothing compiled or run. Check: :mobile:assembleStmobileDebug; sheet margins look on a device with a screen protector; local playlist queue plays on after the first video; You page rebuild in onResume.
+- Player queue card: MobilePlaybackActivity.rebuildRelatedList now fills mQueueVideos from Playlist.instance() (current + getAllAfterCurrent) when every item after the current one is fromQueue (Play next / local playlists), so the "Playing from queue" card shows for them. RD mixes still excluded (isChosenPlaylist). Not compiled.
