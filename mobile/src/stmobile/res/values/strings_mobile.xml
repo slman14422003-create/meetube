@@ -787,4 +787,6 @@
     <string name="mobile_shorts_clean_tip">Tip: long press a Short to hide its buttons</string>
     <string name="mobile_player_most_replayed">Most replayed</string>
     <string name="mobile_playlist_delete">Delete playlist</string>
+    <string name="mobile_you_my_playlists">My playlists</string>
+    <string name="mobile_you_new_playlist">New playlist</string>
 </resources>

@@ -669,4 +669,6 @@
     <string name="mobile_shorts_clean_tip">نصيحة: اضغط مطولًا على أي Short لإخفاء أزراره</string>
     <string name="mobile_player_most_replayed">الأكثر إعادة للمشاهدة</string>
     <string name="mobile_playlist_delete">حذف قائمة التشغيل</string>
+    <string name="mobile_you_my_playlists">قوائمي</string>
+    <string name="mobile_you_new_playlist">قائمة جديدة</string>
 </resources>
