@@ -2511,6 +2511,8 @@ public class MobileBrowseActivity extends MobileActivity
             addYouSectionRows(savedPlaylists, 2);
         }
 
+        addYouLocalPlaylists();
+
         if (!pinned.isEmpty()) {
             boolean channels = true;
             for (BrowseSection section : pinned) {
@@ -2597,6 +2599,68 @@ public class MobileBrowseActivity extends MobileActivity
             }
             target.addView(line);
         }
+    }
+
+    private void addYouLocalPlaylists() {
+        com.liskovsoft.smartyoutubetv2.common.misc.LocalPlaylists store =
+                com.liskovsoft.smartyoutubetv2.common.misc.LocalPlaylists.instance(this);
+        float density = getResources().getDisplayMetrics().density;
+        List<View> rows = new ArrayList<>();
+        for (com.liskovsoft.smartyoutubetv2.common.misc.LocalPlaylists.Info info : store.all()) {
+            View row = addYouRow(R.layout.item_mobile_you_pill, R.drawable.ic_player_playlist_add, info.title, () -> {
+                Video playlist = new Video();
+                playlist.playlistId = info.id;
+                playlist.title = info.title;
+                com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelUploadsPresenter.instance(this)
+                        .openChannel(playlist);
+            });
+            row.setOnLongClickListener(v -> {
+                showLocalPlaylistManage(info.id, info.title);
+                return true;
+            });
+            rows.add(row);
+        }
+        View add = addYouRow(R.layout.item_mobile_you_pill, R.drawable.ic_mobile_add,
+                getString(R.string.mobile_you_new_playlist), () ->
+                        com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil.createLocalPlaylistWith(this, null));
+        rows.add(add);
+        for (View row : rows) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Math.round(64 * density), 1f);
+            int margin = Math.round(5 * density);
+            lp.setMargins(margin, margin, margin, margin);
+            row.setLayoutParams(lp);
+        }
+        addYouGroupLabel(getString(R.string.mobile_you_my_playlists));
+        addYouLines(rows, 2);
+    }
+
+    private void rebuildYouAfterLocalChange() {
+        if (mYouShowing) {
+            rebuildYouRows();
+        }
+    }
+
+    private void showLocalPlaylistManage(String id, String title) {
+        CharSequence[] items = {getString(R.string.rename_playlist), getString(R.string.mobile_playlist_delete)};
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.MobileAlertDialog)
+                .setTitle(title)
+                .setItems(items, (dialog, which) -> {
+                    com.liskovsoft.smartyoutubetv2.common.misc.LocalPlaylists store =
+                            com.liskovsoft.smartyoutubetv2.common.misc.LocalPlaylists.instance(this);
+                    if (which == 0) {
+                        com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog.show(this,
+                                getString(R.string.rename_playlist), getString(R.string.playlist_name_hint), title,
+                                newValue -> {
+                                    store.rename(id, newValue);
+                                    rebuildYouAfterLocalChange();
+                                    return true;
+                                });
+                    } else {
+                        store.delete(id);
+                        rebuildYouAfterLocalChange();
+                    }
+                })
+                .show();
     }
 
     /** The channel a pinned section opens, or null when it is a playlist or something else. */
@@ -3971,6 +4035,7 @@ public class MobileBrowseActivity extends MobileActivity
         }
         mPreview.schedule();
         mTopBar.syncMark(this);
+        rebuildYouAfterLocalChange();
         mBottomNav.setLabelVisibilityMode(NavTabs.showLabels(this) // MEETUBE(nav labels)
                 ? BottomNavigationView.LABEL_VISIBILITY_LABELED : BottomNavigationView.LABEL_VISIBILITY_UNLABELED);
         // MEETUBE(search place): Search in the top bar or the bottom one, as Settings > Tabs says.

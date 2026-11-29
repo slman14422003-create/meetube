@@ -50,11 +50,11 @@ public final class SheetGlass {
     private static final int LIVE_SCALE = 12;
     /** A sheet that moved this recently is being dragged or is animating: no copy is taken meanwhile. */
     private static final long MOVING_MS = 150L;
-    private static final int BLUR_RADIUS = 3;
+    private static final int BLUR_RADIUS = 2;
     private static final float CORNER_DP = 18f;
     /** A live sheet's copies: 10 a second at most (the frost is blurred 28px deep, so little shows between them). */
     private static long liveFrameMs() {
-        return 100L;
+        return 200L;
     }
 
     /** Live copies run at Full only; Light takes one copy as the sheet opens, Flat none. */
@@ -68,7 +68,7 @@ public final class SheetGlass {
      * passes of radius 3 are a sigma of 3.5 there, 28 on the page; RenderEffect's radius r is a sigma
      * of 0.577 r + 0.5).
      */
-    private static final float LIVE_BLUR_PX = 47f;
+    private static final float LIVE_BLUR_PX = 24f;
 
     private static WeakReference<Activity> sBackdrop = new WeakReference<>(null);
     @Nullable

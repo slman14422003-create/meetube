@@ -36,10 +36,10 @@ import androidx.annotation.Nullable;
  * With Liquid glass off ({@link Glass#isLiquid}) no grain or rim, as GlassView.
  */
 public final class GlassDrawable extends Drawable {
-    private static final float BLUR_DP = 12f;
-    private static final float PILL_BLUR_DP = 28f;
+    private static final float BLUR_DP = 6f;
+    private static final float PILL_BLUR_DP = 14f;
     /** MEETUBE(issue #250): a page pill frosts what scrolls under it to colour, as the search bar. */
-    private static final float PAGE_BLUR_DP = 24f;
+    private static final float PAGE_BLUR_DP = 12f;
     /** A dark-theme page pill's tint: the app's glass (meetube_glass_tint), as the search bar. */
     private static final int PAGE_TINT = 0x66000000;
     private static final float SATURATION = 1.5f;

@@ -384,7 +384,18 @@ public class MobileChannelUploadsActivity extends MobileActivity
     @Nullable
     private String openerPlaylistId() {
         Video opener = mPresenter != null ? mPresenter.getChannel() : null;
-        return opener != null ? opener.getPlaylistId() : null;
+        String id = opener != null ? opener.getPlaylistId() : null;
+        return com.liskovsoft.smartyoutubetv2.common.misc.LocalPlaylists.isLocalId(id) ? null : id;
+    }
+
+    private List<Video> localPlayable() {
+        List<Video> playable = new ArrayList<>();
+        for (Video video : mVideos) {
+            if (video != null && video.hasVideo()) {
+                playable.add(video);
+            }
+        }
+        return playable;
     }
 
     /** MEETUBE(playlist page): + is for Watch later and your own playlists (Liked videos fills by liking). */
@@ -666,6 +677,10 @@ public class MobileChannelUploadsActivity extends MobileActivity
 
     /** Start from the first playable item, carrying this destination's playlist context. */
     private void playAll() {
+        if (mPresenter != null && mPresenter.isLocalPlaylistOpen()) {
+            mPresenter.playLocalQueue(localPlayable());
+            return;
+        }
         Video first = findFirstPlayableVideo();
 
         if (first != null) {
@@ -720,6 +735,12 @@ public class MobileChannelUploadsActivity extends MobileActivity
      * opens in the same breath and takes this screen with it.</p>
      */
     private void shuffle() {
+        if (mPresenter != null && mPresenter.isLocalPlaylistOpen()) {
+            List<Video> shuffled = localPlayable();
+            java.util.Collections.shuffle(shuffled);
+            mPresenter.playLocalQueue(shuffled);
+            return;
+        }
         Video random = findRandomPlayableVideo();
 
         if (random == null) {
@@ -929,6 +950,9 @@ public class MobileChannelUploadsActivity extends MobileActivity
 
     /** MEETUBE(playlist page): confirm the full count, never just the currently visible page. */
     private void downloadAll() {
+        if (mPresenter != null && mPresenter.isLocalPlaylistOpen()) {
+            return;
+        }
         if (playlistBusy() || !PlaylistHeaderAdapter.canDownload(mPresenter.getChannel())) {
             return;
         }

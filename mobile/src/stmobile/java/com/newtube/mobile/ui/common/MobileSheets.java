@@ -92,6 +92,38 @@ public final class MobileSheets {
         }
     }
 
+    /** Side and bottom gap, in dp, between a floating sheet and the display edge. */
+    public static final int SHEET_EDGE_DP = 14;
+    public static final int SHEET_BOTTOM_DP = 8;
+    /** A sheet never grows past this fraction of the screen height. */
+    public static final float SHEET_MAX_HEIGHT_FRACTION = 0.7f;
+
+    /**
+     * Lifts a Material bottom sheet off the display edges: a side and bottom gap, and a height cap,
+     * so a screen protector that hides the rim never covers a row.
+     */
+    public static void floatSheet(Dialog dialog) {
+        if (dialog == null) {
+            return;
+        }
+        View frame = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+        if (frame == null || !(frame.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) {
+            return;
+        }
+        float density = dialog.getContext().getResources().getDisplayMetrics().density;
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) frame.getLayoutParams();
+        int edge = Math.round(SHEET_EDGE_DP * density);
+        int bottom = Math.round(SHEET_BOTTOM_DP * density);
+        if (lp.leftMargin != edge || lp.rightMargin != edge || lp.bottomMargin != bottom) {
+            lp.leftMargin = edge;
+            lp.rightMargin = edge;
+            lp.bottomMargin = bottom;
+            frame.setLayoutParams(lp);
+        }
+        BottomSheetBehavior<View> behavior = BottomSheetBehavior.from(frame);
+        behavior.setMaxHeight(Math.round(screenHeightPx(dialog.getContext()) * SHEET_MAX_HEIGHT_FRACTION));
+    }
+
     /**
      * Opens {@code dialog} expanded at {@code heightFraction} of the screen.
      *

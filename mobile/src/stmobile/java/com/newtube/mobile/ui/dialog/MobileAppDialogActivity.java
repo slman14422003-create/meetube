@@ -99,7 +99,7 @@ public class MobileAppDialogActivity extends MobileActivity implements AppDialog
     }
 
     /** Bottom sheet is capped at this fraction of the screen height, then the list scrolls. */
-    private static final float SHEET_MAX_HEIGHT_FRACTION = 0.72f;
+    private static final float SHEET_MAX_HEIGHT_FRACTION = 0.55f;
 
     private static final class DialogLevel {
         final List<OptionCategory> categories;
@@ -292,20 +292,23 @@ public class MobileAppDialogActivity extends MobileActivity implements AppDialog
         }
 
         Rect window = liveWindowBounds();
-        // NEWTUBE(sheet-landscape): a Material sheet stops at 640dp and centres on a wide
-        // window; full-width rows 914dp long read as a page, not a menu.
+        float density = getResources().getDisplayMetrics().density;
+        int edge = Math.round(MobileSheets.SHEET_EDGE_DP * density);
+        int bottomGap = Math.round(MobileSheets.SHEET_BOTTOM_DP * density);
         int maxWidth = getResources().getDimensionPixelSize(R.dimen.mobile_sheet_max_width);
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) mContent.getLayoutParams();
-        int width = window.width() > maxWidth ? maxWidth : ViewGroup.LayoutParams.MATCH_PARENT;
-        if (lp.width != width) {
+        boolean capped = window.width() - 2 * edge > maxWidth;
+        int width = capped ? maxWidth : ViewGroup.LayoutParams.MATCH_PARENT;
+        int left = capped ? 0 : edge + mSystemInsets.left;
+        int right = capped ? 0 : edge + mSystemInsets.right;
+        int bottom = bottomGap + mSystemInsets.bottom;
+        if (lp.width != width || lp.leftMargin != left || lp.rightMargin != right || lp.bottomMargin != bottom) {
             lp.width = width;
-            lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+            lp.gravity = Gravity.BOTTOM | (capped ? Gravity.CENTER_HORIZONTAL : Gravity.NO_GRAVITY);
+            lp.setMargins(left, 0, right, bottom);
             mContent.setLayoutParams(lp);
         }
-        // A capped sheet no longer reaches the side bars; only a full-width one pads for them.
-        boolean capped = width != ViewGroup.LayoutParams.MATCH_PARENT;
-        mContent.setPadding(capped ? 0 : mSystemInsets.left, 0,
-                capped ? 0 : mSystemInsets.right, mSystemInsets.bottom);
+        mContent.setPadding(0, 0, 0, 0);
         mRecyclerView.setMaxHeight(sheetMaxHeight(window.height()));
     }
 
@@ -349,6 +352,11 @@ public class MobileAppDialogActivity extends MobileActivity implements AppDialog
     private int sheetMaxHeight(int windowHeight) {
         int usable = windowHeight - mSystemInsets.top - mSystemInsets.bottom;
         return Math.round(usable * SHEET_MAX_HEIGHT_FRACTION);
+    }
+
+    private float offscreenDistance() {
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) mContent.getLayoutParams();
+        return mContent.getHeight() + lp.bottomMargin;
     }
 
     private Rect liveWindowBounds() {
@@ -500,7 +508,7 @@ public class MobileAppDialogActivity extends MobileActivity implements AppDialog
                     observer.removeOnPreDrawListener(this);
                 }
                 if (!mExiting) {
-                    mContent.setTranslationY(mContent.getHeight());
+                    mContent.setTranslationY(offscreenDistance());
                     mContent.animate().translationY(0f).setDuration(Motion.ENTER_MS)
                             .setInterpolator(Motion.EMPHASIZED_DECELERATE).start();
                 }
@@ -529,7 +537,7 @@ public class MobileAppDialogActivity extends MobileActivity implements AppDialog
         mScrim.animate().cancel();
         mScrim.animate().alpha(0f).setDuration(Motion.EXIT_MS).setInterpolator(Motion.STANDARD).start();
         mContent.animate().cancel();
-        mContent.animate().translationY(mContent.getHeight()).setDuration(Motion.EXIT_MS)
+        mContent.animate().translationY(offscreenDistance()).setDuration(Motion.EXIT_MS)
                 .setInterpolator(Motion.EMPHASIZED_ACCELERATE)
                 .withEndAction(this::finishAfterExit).start();
         return true;

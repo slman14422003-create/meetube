@@ -54,7 +54,7 @@ import java.util.Random;
  * Children draw on top, unrefracted. Wire it with {@link #setSource}.
  */
 public class GlassView extends FrameLayout {
-    private static final float BLUR_DP = 8f;
+    private static final float BLUR_DP = 4f;
     /** How far past an edge {@link #setBlurReach} looks: the blur's whole kernel. */
     public static final float BLUR_REACH_DP = 2 * BLUR_DP;
     private static final float SATURATION = 1.5f;

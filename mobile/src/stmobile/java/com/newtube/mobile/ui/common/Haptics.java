@@ -259,6 +259,7 @@ public final class Haptics {
                         onTouch(window.peekDecorView(), (MotionEvent) args[0]);
                     } else if ("onAttachedToWindow".equals(method.getName())) {
                         if (dialog instanceof com.google.android.material.bottomsheet.BottomSheetDialog) {
+                            MobileSheets.floatSheet(dialog);
                             SheetGlass.frost(dialog); // MEETUBE(glass): every sheet passes through here
                         } else if (dialog instanceof androidx.appcompat.app.AlertDialog) {
                             SheetGlass.frostAlert(dialog); // and every alert
