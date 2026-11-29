@@ -1677,9 +1677,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mWatchShare.setOnLongClickListener(v -> shareCurrentVideo(true)); // from this second (#68)
         // Save opens the same add/remove-from-playlist sheet as gear -> More -> Save to playlist.
         mWatchSave.setOnClickListener(v -> {
-            if (!WatchActionFeedback.blockIfSignedOut(this, R.string.msg_sign_in_to_save)) {
-                openPlayerOption(R.id.action_playlist_add, false);
-            }
+            openPlayerOption(R.id.action_playlist_add, false);
         });
         // Download: the quality picker, or the download's own menu once it is on the device.
         mWatchDownload.setOnClickListener(v -> onDownloadTapped());
@@ -12601,6 +12599,20 @@ public class MobilePlaybackActivity extends MobileActivity
                     // Match by videoId, not Video.equals (unreliable across instances).
                     mRelatedVideos.add(v);
                 }
+            }
+        }
+
+        if (mQueueVideos.isEmpty() && current != null) {
+            List<Video> after = Playlist.instance().getAllAfterCurrent();
+            boolean queued = after != null && !after.isEmpty();
+            if (queued) {
+                for (Video v : after) {
+                    queued &= v != null && v.fromQueue;
+                }
+            }
+            if (queued) {
+                mQueueVideos.add(current);
+                mQueueVideos.addAll(after);
             }
         }
 

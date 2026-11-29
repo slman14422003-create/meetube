@@ -161,10 +161,11 @@ final class AppPages {
                 .option(context.getString(R.string.mobile_app_icon_starry_night), R.mipmap.app_icon_starry_night,
                         AppIcon.STARRY_NIGHT)
                 .option(context.getString(R.string.mobile_app_icon_gta_vi), R.mipmap.app_icon_gta_vi, AppIcon.VICE_CITY)
+                .option(context.getString(R.string.mobile_app_icon_youtube), R.mipmap.app_icon_youtube, AppIcon.YOUTUBE)
                 .bind(() -> AppIcon.current(context), icon -> AppIcon.set(context, icon)),
                 88, 8,
                 Tiles.ICON, Tiles.ICON, Tiles.ICON, Tiles.ICON, Tiles.ICON, Tiles.ICON, Tiles.ICON, Tiles.ICON,
-                Tiles.ICON, Tiles.ICON, Tiles.ICON, Tiles.ICON, Tiles.ICON));
+                Tiles.ICON, Tiles.ICON, Tiles.ICON, Tiles.ICON, Tiles.ICON, Tiles.ICON));
 
         // MEETUBE(loader): every spinner in the app, from this list; each tile spins its own.
         rows.add(Tiles.of(SettingsRow.<String>choice(context.getString(R.string.mobile_settings_loader))
