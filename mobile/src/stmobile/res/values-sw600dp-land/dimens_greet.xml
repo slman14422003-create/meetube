@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="greet_side_padding">240dp</dimen>
+    <dimen name="greet_pill_height">52dp</dimen>
+    <bool name="greet_two_columns">true</bool>
+</resources>
