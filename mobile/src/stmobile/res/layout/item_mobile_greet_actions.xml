@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.newtube.mobile.ui.common.GlassView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/greet_pill_height"
+    android:layout_marginTop="10dp"
+    android:clickable="true"
+    app:glassCornerRadius="20dp"
+    app:glassOnGlass="true"
+    app:glassTint="@color/meetube_greet_glass_tint">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/greet_action_settings"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:contentDescription="@string/header_settings"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_mobile_settings"
+            app:tint="@color/mobile_color_on_surface" />
+
+        <ImageButton
+            android:id="@+id/greet_action_customize"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:contentDescription="@string/mobile_settings_customize"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_settings_customize"
+            app:tint="@color/mobile_color_on_surface" />
+
+        <ImageButton
+            android:id="@+id/greet_action_update"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:contentDescription="@string/check_for_updates"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_mobile_update"
+            app:tint="@color/mobile_color_on_surface" />
+    </LinearLayout>
+
+</com.newtube.mobile.ui.common.GlassView>
