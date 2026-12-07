@@ -13,8 +13,6 @@ import androidx.metrics.performance.JankStats;
 
 import java.util.Arrays;
 import java.util.WeakHashMap;
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
 
 /**
  * Debug and benchmark builds only (the release source set has a no-op twin): tracks the frames of
@@ -28,11 +26,6 @@ import java.util.concurrent.Executors;
 public final class JankProbe {
     private static final String TAG = "JankStatsSummary";
     private static final int MAX_SAMPLES = 20_000;
-    private static final Executor sExecutor = Executors.newSingleThreadExecutor(runnable -> {
-        Thread thread = new Thread(runnable, "JankProbe");
-        thread.setDaemon(true);
-        return thread;
-    });
     private static final WeakHashMap<Activity, Probe> sProbes = new WeakHashMap<>();
     private static boolean sCallbacksInstalled;
 
@@ -47,7 +40,7 @@ public final class JankProbe {
         Probe probe = new Probe(activity.getClass().getSimpleName().replace("Mobile", "")
                 .replace("Activity", ""));
         try {
-            probe.stats = JankStats.createAndTrack(activity.getWindow(), sExecutor, probe);
+            probe.stats = JankStats.createAndTrack(activity.getWindow(), probe);
         } catch (RuntimeException e) {
             Log.w(TAG, "JankStats unavailable: " + e);
             return;

@@ -94,7 +94,7 @@ public final class GreetingOverlay {
         ViewGroup column = mContent;
         boolean twoColumns = activity.getResources().getBoolean(R.bool.greet_two_columns);
         if (twoColumns) {
-            mContent.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            ((android.widget.LinearLayout) mContent).setOrientation(android.widget.LinearLayout.HORIZONTAL);
             android.widget.LinearLayout right = new android.widget.LinearLayout(activity);
             right.setOrientation(android.widget.LinearLayout.VERTICAL);
             right.setGravity(android.view.Gravity.CENTER_VERTICAL);

@@ -12,9 +12,6 @@ import androidx.annotation.NonNull;
 import androidx.metrics.performance.FrameData;
 import androidx.metrics.performance.JankStats;
 
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
-
 /**
  * MEETUBE(glass): steps Glass quality Full -> Light -> Flat when JankStats keeps seeing janky frames
  * on this phone. Never runs once the person picked a quality in Settings, below API 31 or at Flat.
@@ -26,11 +23,6 @@ public final class AdaptiveGlass {
     static final int STRIKES = 2;
     private static final long COOLDOWN_MS = 20_000;
 
-    private static final Executor EXECUTOR = Executors.newSingleThreadExecutor(runnable -> {
-        Thread thread = new Thread(runnable, "AdaptiveGlass");
-        thread.setDaemon(true);
-        return thread;
-    });
     private static boolean sAttached;
 
     private AdaptiveGlass() {
@@ -45,7 +37,7 @@ public final class AdaptiveGlass {
         }
         Meter meter = new Meter(app, activity);
         try {
-            meter.stats = JankStats.createAndTrack(activity.getWindow(), EXECUTOR, meter);
+            meter.stats = JankStats.createAndTrack(activity.getWindow(), meter);
         } catch (RuntimeException e) {
             return;
         }
