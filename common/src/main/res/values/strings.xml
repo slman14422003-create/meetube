@@ -240,6 +240,11 @@
     <string name="msg_player_no_connection_short">No connection — retrying…</string>
     <!-- Same notice once the automatic retry budget is spent: nothing is retrying any more. -->
     <string name="msg_player_no_connection_tap">No connection — tap play to retry</string>
+    <!-- Same retry states when the failure is not provably a lost connection (the network is up but
+         the video could not be fetched). -->
+    <string name="msg_player_load_retry">Couldn\'t load this video. Retrying automatically, or tap play to retry.</string>
+    <string name="msg_player_load_retry_short">Couldn\'t load video — retrying…</string>
+    <string name="msg_player_load_tap">Couldn\'t load video — tap play to retry</string>
     <string name="video_preset_disabled">Without preset</string>
     <string name="video_preset_enabled">Format of the next video will be set according to preset</string>
     <string name="player_sleep_timer">Sleep timer</string>

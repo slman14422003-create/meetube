@@ -536,7 +536,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 // the NetPath lines above, where debugging actually happens). This title is
                 // transient on this path - the restart/reload below re-sets the real video title.
                 getPlayer().setTitle(isConnectivityError(error)
-                        ? getContext().getString(R.string.msg_player_no_connection_retry)
+                        ? getContext().getString(isProvablyOffline(error)
+                                ? R.string.msg_player_no_connection_retry
+                                : R.string.msg_player_load_retry)
                         : errorTitle);
             }
         }
@@ -937,8 +939,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         if (getPlayer() != null) {
+            // The classification above also catches a failure that carries no answer and no cause
+            // while Android reports a validated network (see isConnectivityError). That is a retry
+            // case, but it is not proof of an outage, so the wording must not claim one.
+            boolean offline = connectivity && isProvablyOffline(error);
             getPlayer().setTitle(connectivity
-                    ? getContext().getString(R.string.msg_player_no_connection_retry)
+                    ? getContext().getString(offline
+                            ? R.string.msg_player_no_connection_retry
+                            : R.string.msg_player_load_retry)
                     : errorTitle);
             // The title is overwritten by the metadata bind of every recovery reload, so the
             // persistent surface is the notice - it survives the retries and states the reason for
@@ -946,9 +954,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // once the retry budget is spent, nothing is retrying and the play tap is the only
             // way back.
             getPlayer().showPlaybackNotice(connectivity
-                    ? getContext().getString(retrying
-                            ? R.string.msg_player_no_connection_short
-                            : R.string.msg_player_no_connection_tap)
+                    ? getContext().getString(offline
+                            ? (retrying ? R.string.msg_player_no_connection_short
+                                    : R.string.msg_player_no_connection_tap)
+                            : (retrying ? R.string.msg_player_load_retry_short
+                                    : R.string.msg_player_load_tap))
                     : errorTitle);
             getPlayer().showProgressBar(false);
             getPlayer().showOverlay(true);
@@ -1016,6 +1026,15 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return true; // a cause survived; hasConnectivityMarker already had its say on it
         }
         return !(error instanceof IllegalStateException);
+    }
+
+    /**
+     * The connection is provably gone: the exception chain names a transport failure, or Android
+     * itself has no validated network. A failure that is merely verdict-free on a validated
+     * network is retried like an outage but is not reported as one.
+     */
+    private boolean isProvablyOffline(Throwable error) {
+        return hasConnectivityMarker(error) || !hasValidatedNetwork();
     }
 
     /** Package-private so tests can stand in for ConnectivityManager. */
