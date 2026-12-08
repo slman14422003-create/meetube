@@ -13,6 +13,9 @@ buildscript {
 
     repositories {
         google()
+        // Google's mirror of Maven Central goes first: repo.maven.apache.org answers 429 (Too Many
+        // Requests) to shared CI runner IPs, which fails the whole build before it starts.
+        maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
         mavenCentral()
         // IntelliJ 'Read timed out' (error 403)
         // https://stackoverflow.com/questions/74258160/is-jcenter-down-permanently-31-oct
@@ -31,6 +34,9 @@ buildscript {
 allprojects {
     repositories {
         google()
+        // Google's mirror of Maven Central goes first: repo.maven.apache.org answers 429 (Too Many
+        // Requests) to shared CI runner IPs, which fails the whole build before it starts.
+        maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
         mavenCentral()
         maven { url = uri('https://jitpack.io') }
         //flatDir { dirs 'libs' } // include duktape-my to all subprojects
