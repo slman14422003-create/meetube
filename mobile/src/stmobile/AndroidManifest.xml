@@ -470,7 +470,7 @@
             android:launchMode="singleTop"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"
             android:screenOrientation="unspecified"
-            android:theme="@style/Theme.NewTube" />
+            android:theme="@style/Theme.NewTube.Screen" />
 
         <activity
             android:name="com.newtube.mobile.ui.channel.MobileChannelPostsActivity"
@@ -478,7 +478,7 @@
             android:launchMode="singleTop"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"
             android:screenOrientation="unspecified"
-            android:theme="@style/Theme.NewTube" />
+            android:theme="@style/Theme.NewTube.Screen" />
 
         <activity
             android:name="com.newtube.mobile.ui.channel.MobileChannelActivity"
@@ -486,7 +486,7 @@
             android:launchMode="singleTop"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"
             android:screenOrientation="unspecified"
-            android:theme="@style/Theme.NewTube" />
+            android:theme="@style/Theme.NewTube.Screen" />
 
         <!--
           Touch Search screen (Wave 4b). Same singleInstance + configChanges pattern as the
@@ -502,7 +502,7 @@
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"
             android:screenOrientation="unspecified"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.NewTube" />
+            android:theme="@style/Theme.NewTube.Screen" />
 
         <!--
           Touch device-code sign-in screen (Wave 5, ARCHITECTURE.md section 7). Same
@@ -517,14 +517,14 @@
             android:launchMode="singleTop"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"
             android:screenOrientation="unspecified"
-            android:theme="@style/Theme.NewTube" />
+            android:theme="@style/Theme.NewTube.Screen" />
 
         <activity
             android:name="com.newtube.mobile.ui.signin.MobileWebSignInActivity"
             android:exported="false"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.NewTube" />
+            android:theme="@style/Theme.NewTube.Screen" />
 
         <!--
           Sign-in keep-alive (shortService): keeps the device-code token poll's network alive
@@ -568,7 +568,7 @@
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"
             android:screenOrientation="unspecified"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.NewTube" />
+            android:theme="@style/Theme.NewTube.Screen" />
 
         <activity
             android:name="com.newtube.mobile.ui.adddevice.MobileAddDeviceActivity"
@@ -576,7 +576,7 @@
             android:launchMode="singleTop"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"
             android:screenOrientation="unspecified"
-            android:theme="@style/Theme.NewTube" />
+            android:theme="@style/Theme.NewTube.Screen" />
     </application>
 
 </manifest>

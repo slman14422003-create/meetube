@@ -44,11 +44,7 @@ object CronetManager {
 
         try {
             val builder = NativeCronetProvider(context.applicationContext).createBuilder()
-            // QUIC (UDP) is off unless asked for. Many mobile carriers and ISPs drop or throttle
-            // UDP/443, and a stalled QUIC attempt reads as "No connection" on the media path while
-            // the TCP-based API calls (OkHttp) still work. HTTP/2 over TCP works everywhere.
-            // `setprop debug.arc.cronet_quic on` turns it back on for measurements.
-            val quicEnabled = debugProperty("debug.arc.cronet_quic") == "on"
+            val quicEnabled = !BuildConfig.DEBUG || debugProperty("debug.arc.cronet_quic") != "off"
 
             builder
                 .enableQuic(quicEnabled)

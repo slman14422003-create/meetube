@@ -62,6 +62,26 @@ public final class DownloadManager {
     private InputStream mResponseStream;
     private int mTotalLen = 0;
     private Uri mFileUri;
+    // MEETUBE(update-resume): bytes of the file already on disk before the current attempt, so the
+    // progress bar keeps counting from there when a download resumes instead of jumping back to 0.
+    private volatile long mProgressOffset;
+    private final ProgressListener mOffsetProgress = (read, total, done) -> {
+        MyRequest request = mRequest;
+        ProgressListener listener = request != null ? request.mProgressListener : null;
+        if (listener == null) {
+            return;
+        }
+        long offset = mProgressOffset;
+        listener.update(offset + read, total > 0 ? offset + total : total, done);
+    };
+    // MEETUBE(update-resume): a dropped, stalled or reset transfer is resumed (HTTP Range) this many
+    // times before the download is reported as failed. It used to fail, delete the partial APK and
+    // start again from byte 0 on the next try.
+    private static final int MAX_ATTEMPTS = 6;
+    private static final long RETRY_BASE_DELAY_MS = 1_500;
+    private static final int ATTEMPT_DONE = 0;
+    private static final int ATTEMPT_STOP = 1;
+    private static final int ATTEMPT_RETRY = 2;
     // NEWTUBE(update-stall): a download is abandoned when a whole window passes with (almost) no
     // bytes, NOT after a fixed wall-clock budget. The old 60 s cap zeroed any APK download slower
     // than ~9 Mbps and the caller deleted it, so a slow link re-downloaded the first 60 s of the
@@ -96,6 +116,11 @@ public final class DownloadManager {
         }
 
         Log.d(TAG, "Starting download %s...", url);
+
+        if (mRequest.mDestinationUri != null) {
+            mFileUri = downloadResumable(url, getDestination());
+            return;
+        }
 
         // NEWTUBE(update-flow): the Call is kept on the request so the user's Cancel aborts the
         // transfer at once (OkHttpManager.doRequest, used before, never exposed it).
@@ -182,7 +207,7 @@ public final class DownloadManager {
             @Override
             public Response intercept(Chain chain) throws IOException {
                 Response originalResponse = chain.proceed(chain.request());
-                return originalResponse.newBuilder().body(new ProgressResponseBody(originalResponse.body(), mRequest.mProgressListener)).build();
+                return originalResponse.newBuilder().body(new ProgressResponseBody(originalResponse.body(), mOffsetProgress)).build();
             }
         };
 
@@ -199,6 +224,143 @@ public final class DownloadManager {
                 .addNetworkInterceptor(intercept);
 
         return builder.build();
+    }
+
+    /**
+     * MEETUBE(update-resume): downloads to the file, resuming with a Range request after a network
+     * error, a stall or a short read. A server that ignores Range simply restarts the file. Errors that
+     * can't get better (404, 403...) fail at once so the next mirror is tried.
+     */
+    private Uri downloadResumable(String url, Uri destination) {
+        if (destination == null) {
+            return null;
+        }
+
+        File file = new File(destination.getPath());
+        // Whatever is there is from an older download; resuming only continues this one
+        file.delete();
+
+        IOException lastError = null;
+
+        for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+            if (mRequest.mCancelled) {
+                throw new IllegalStateException("Update download cancelled");
+            }
+
+            int result;
+
+            try {
+                result = attemptTransfer(url, file);
+            } catch (IOException ex) {
+                if (mRequest.mCancelled) {
+                    throw new IllegalStateException("Update download cancelled", ex);
+                }
+
+                lastError = ex;
+                result = ATTEMPT_RETRY;
+                android.util.Log.d("NetPath", "update-download attempt=" + attempt + " error=" + ex);
+            }
+
+            if (result == ATTEMPT_DONE) {
+                mTotalLen = (int) file.length();
+                return destination;
+            }
+
+            if (result == ATTEMPT_STOP) {
+                mTotalLen = 0; // metered: the caller discards the file
+                return destination;
+            }
+
+            if (attempt < MAX_ATTEMPTS) {
+                try {
+                    Thread.sleep(Math.min(8_000, RETRY_BASE_DELAY_MS * attempt));
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException("Update download interrupted", ex);
+                }
+            }
+        }
+
+        throw new IllegalStateException("Update download failed after " + MAX_ATTEMPTS + " attempts", lastError);
+    }
+
+    private int attemptTransfer(String url, File file) throws IOException {
+        long have = file.length();
+
+        Request.Builder builder = new Request.Builder()
+                .url(url)
+                .headers(Headers.of(mHeaders));
+
+        if (have > 0) {
+            builder.header("Range", "bytes=" + have + "-");
+        }
+
+        Call call = mClient.newCall(builder.build());
+        mRequest.attach(call);
+
+        try (Response response = call.execute()) {
+            int code = response.code();
+
+            if (code == 416 && have > 0) {
+                // The partial is either the whole file already, or isn't a prefix of the server's
+                if (("bytes */" + have).equals(response.header("Content-Range"))) {
+                    return ATTEMPT_DONE;
+                }
+
+                file.delete();
+                return ATTEMPT_RETRY;
+            }
+
+            if (code != 200 && code != 206) {
+                if (code == 408 || code == 429 || code >= 500) {
+                    throw new IOException("HTTP " + code);
+                }
+
+                throw new IllegalStateException("HTTP " + code + " for " + url);
+            }
+
+            ResponseBody body = response.body();
+
+            if (body == null) {
+                throw new IOException("Empty response body");
+            }
+
+            boolean resumed = code == 206 && have > 0;
+
+            if (resumed) {
+                String range = response.header("Content-Range");
+
+                if (range == null || !range.startsWith("bytes " + have + "-")) {
+                    file.delete();
+                    return ATTEMPT_RETRY;
+                }
+            } else {
+                have = 0; // 200: the server sent the whole file (or ignored Range)
+            }
+
+            long length = body.contentLength();
+            long expected = length >= 0 ? have + length : -1;
+            mProgressOffset = have;
+
+            Transfer transfer;
+
+            try (FileOutputStream fos = new FileOutputStream(file, resumed);
+                 InputStream in = new BufferedInputStream(body.byteStream())) {
+                transfer = copyGuarded(in, fos, SystemClock::elapsedRealtime,
+                        () -> !mRequest.isMeteredAllowed() && isActiveNetworkMetered(mContext));
+            }
+
+            android.util.Log.d("NetPath", transfer.mAbortReason == null ?
+                    "update-download done bytes=" + file.length() + " resumedFrom=" + have + " ms=" + transfer.mElapsedMs :
+                    "update-download " + transfer.mAbortReason + " bytes=" + file.length() + " ms=" + transfer.mElapsedMs);
+
+            if (transfer.mAbortReason == null) {
+                // A connection closed early without an error leaves a short file: resume it
+                return expected >= 0 && file.length() != expected ? ATTEMPT_RETRY : ATTEMPT_DONE;
+            }
+
+            return Transfer.STALL.equals(transfer.mAbortReason) ? ATTEMPT_RETRY : ATTEMPT_STOP;
+        }
     }
 
     private Uri streamToFile(InputStream is, Uri destination) {

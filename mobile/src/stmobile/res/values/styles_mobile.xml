@@ -280,6 +280,25 @@
       This is window translucency, not a translucent status bar. Runtime system-bar handling still
       chooses normal fitted bars in portrait and immersive video in landscape.
     -->
+    <!-- MEETUBE(motion): window animation of the secondary screens (channel, search, settings, sign-in...).
+         Forward = slide in from the right while fading up; back = the reverse. Browse and the player keep
+         their own styles, and a caller that animates the hand-off itself (the mini player) still wins with
+         overridePendingTransition(0, 0). -->
+    <style name="ScreenWindowAnimation" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/screen_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/screen_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/screen_close_exit</item>
+        <item name="android:taskOpenEnterAnimation">@anim/screen_open_enter</item>
+        <item name="android:taskOpenExitAnimation">@anim/screen_open_exit</item>
+        <item name="android:taskToFrontEnterAnimation">@anim/browse_to_front_enter</item>
+        <item name="android:taskToFrontExitAnimation">@anim/mobile_stay</item>
+    </style>
+
+    <style name="Theme.NewTube.Screen" parent="Theme.NewTube">
+        <item name="android:windowAnimationStyle">@style/ScreenWindowAnimation</item>
+    </style>
+
     <style name="Theme.NewTube.Player" parent="Theme.NewTube">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
