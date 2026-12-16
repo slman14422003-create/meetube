@@ -197,6 +197,10 @@ final class HomeRowsAdapter extends RecyclerView.Adapter<HomeRowsAdapter.RowHold
             RecyclerView strip = new RecyclerView(context);
             LinearLayoutManager strips = new LinearLayoutManager(context, RecyclerView.HORIZONTAL, false);
             strips.setInitialPrefetchItemCount(4);
+            // A shelf that scrolls out of the vertical list hands its cards to the shared pool right
+            // away (the pool keeps 12 per type), so the next shelf reuses them instead of inflating
+            // new cards, and a long Home holds fewer card views in memory.
+            strips.setRecycleChildrenOnDetach(true);
             strip.setLayoutManager(strips);
             strip.setRecycledViewPool(mCardPool);
             strip.setItemViewCacheSize(4);

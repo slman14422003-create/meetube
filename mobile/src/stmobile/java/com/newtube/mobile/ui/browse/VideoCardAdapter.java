@@ -678,6 +678,7 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             // service didn't build the info line (e.g. some playlist rows).
             CharSequence meta = video.getSecondTitle();
             mMeta.setText(meta == null || meta.length() == 0 ? video.getAuthor() : meta);
+            matchMetaDirectionToTitle(video.getTitle());
 
             bindBadge(context, video);
             bindProgress(video);
@@ -734,6 +735,17 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
         }
 
         /**
+         * The info line under a title follows the title's direction: an Arabic title is right-aligned
+         * while its "channel . views . age" line used to stay left-aligned (the line starts with the
+         * channel, whose script the title does not always share), so the two sat on opposite edges.
+         */
+        private void matchMetaDirectionToTitle(CharSequence title) {
+            boolean rtl = !android.text.TextUtils.isEmpty(title)
+                    && androidx.core.text.BidiFormatter.getInstance().isRtl(title);
+            mMeta.setTextDirection(rtl ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_FIRST_STRONG_LTR);
+        }
+
+        /**
          * Sync rebind for an item mutated in place (ACTION_SYNC): refresh the text/progress
          * views and only touch the thumbnail if its resolved URL changed (DeArrow override
          * arriving). Keeping the ImageView untouched for a same-URL sync is what stops the
@@ -746,6 +758,7 @@ public class VideoCardAdapter extends ListAdapter<Video, RecyclerView.ViewHolder
             mTitle.setText(video.getTitle());
             CharSequence meta = video.getSecondTitle();
             mMeta.setText(meta == null || meta.length() == 0 ? video.getAuthor() : meta);
+            matchMetaDirectionToTitle(video.getTitle());
 
             bindBadge(context, video);
             bindProgress(video);

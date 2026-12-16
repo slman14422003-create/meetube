@@ -52,6 +52,17 @@ public class Media3SubtitleManager implements Player.Listener, OnDataChange {
         configureSubtitleView();
     }
 
+    /** A new video or a seek starts a new caption run: the last line of the old one must not leak in. */
+    @Override
+    public void onMediaItemTransition(@androidx.annotation.Nullable androidx.media3.common.MediaItem mediaItem, int reason) {
+        mSubsBuffer = null;
+    }
+
+    @Override
+    public void onPositionDiscontinuity(Player.PositionInfo oldPosition, Player.PositionInfo newPosition, int reason) {
+        mSubsBuffer = null;
+    }
+
     @Override
     public void onCues(CueGroup cueGroup) {
         if (mSubtitleView != null) {
@@ -87,8 +98,8 @@ public class Media3SubtitleManager implements Player.Listener, OnDataChange {
             } else if (textStr.contains("\n")) { // ttml subs format
                 CharSequence text;
 
-                if (mSubsBuffer != null && textStr.contains(mSubsBuffer)) {
-                    text = textStr.replace(mSubsBuffer, "").replace("\n", "");
+                if (mSubsBuffer != null && textStr.startsWith(mSubsBuffer.toString())) {
+                    text = textStr.substring(mSubsBuffer.length()).replace("\n", "");
                 } else {
                     text = textStr;
                 }
@@ -98,7 +109,11 @@ public class Media3SubtitleManager implements Player.Listener, OnDataChange {
                 String[] split = textStr.split("\n");
                 mSubsBuffer = split.length == 2 ? split[1] : textStr;
             } else {
-                CharSequence text = mSubsBuffer != null ? textStr.replace(mSubsBuffer, "") : textStr;
+                // Only the repeated START of a rolling auto-caption is cut. It used to remove every
+                // occurrence of the previous cue anywhere in the new one, which in Arabic (short
+                // common words: "في", "نعم", "لا") deleted real words from the cues that followed.
+                CharSequence text = mSubsBuffer != null && textStr.startsWith(mSubsBuffer.toString())
+                        ? textStr.substring(mSubsBuffer.length()) : textStr;
                 addLine(lines, text);
                 mSubsBuffer = text;
             }
@@ -117,7 +132,33 @@ public class Media3SubtitleManager implements Player.Listener, OnDataChange {
         if (lines.length() > 0) {
             lines.append('\n');
         }
+        // media3 lays a line out from its FIRST strong letter, so an Arabic line that opens with a
+        // Latin word or a number ("2024 \u0623\u0635\u0628\u062d...", "Netflix \u0645\u0633\u0644\u0633\u0644") came out
+        // left-to-right with its words in the wrong order. A right-to-left mark in front makes a
+        // mostly-Arabic line right-to-left; it has no width and is not drawn.
+        if (isMostlyRtl(text)) {
+            lines.append('\u200F');
+        }
         lines.append(text);
+    }
+
+    /** True when at least half of the line's letters are in a right-to-left script (Arabic, Hebrew, ...). */
+    static boolean isMostlyRtl(CharSequence text) {
+        int rtl = 0;
+        int letters = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (!Character.isLetter(c)) {
+                continue;
+            }
+            letters++;
+            byte dir = Character.getDirectionality(c);
+            if (dir == Character.DIRECTIONALITY_RIGHT_TO_LEFT
+                    || dir == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC) {
+                rtl++;
+            }
+        }
+        return letters > 0 && rtl * 2 >= letters;
     }
 
     private void configureSubtitleView() {

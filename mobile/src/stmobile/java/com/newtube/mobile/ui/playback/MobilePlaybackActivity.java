@@ -405,8 +405,8 @@ public class MobilePlaybackActivity extends MobileActivity
      * comments one at a time, the next every TOP_COMMENT_MS.
      */
     private boolean mWatchCompact;
-    /** Between the compact line's views and date: a middle dot spaced like the meta_dot before them. */
-    private static final String COMPACT_DOT = " · ";
+    /** Between the compact line's views and date: a bullet (same glyph as the card meta lines) spaced like the meta_dot before them. */
+    private static final String COMPACT_DOT = " • ";
     private View mCommentTeaser;
     private ImageView mCommentTeaserAvatar;
     private TextView mCommentTeaserText;
@@ -1743,6 +1743,9 @@ public class MobilePlaybackActivity extends MobileActivity
             if (child == null) {
                 return;
             }
+            // The floating fullscreen button sat on the cards' duration badges while the page
+            // moved under it: it tucks away scrolling down and comes back scrolling up or at the top.
+            updateWatchFabForScroll(scrollY, oldY);
             int distanceToBottom = child.getBottom() - (v.getHeight() + scrollY);
             if (distanceToBottom <= SUGGESTIONS_PAGE_THRESHOLD_PX) {
                 maybePageSuggestions();
@@ -11263,6 +11266,34 @@ public class MobilePlaybackActivity extends MobileActivity
      * MEETUBE: the fullscreen button floats over the open comments panel; it rises with the panel
      * so it sits above the "Add a comment…" bar fixed at the panel's bottom, not on it.
      */
+    private boolean mWatchFabTucked;
+
+    /** Scale (not alpha: the page transitions own that) the fullscreen button away while scrolling down. */
+    private void updateWatchFabForScroll(int scrollY, int oldScrollY) {
+        if (mWatchFab == null) {
+            return;
+        }
+        int dy = scrollY - oldScrollY;
+        float topZone = 48 * getResources().getDisplayMetrics().density;
+        boolean tuck;
+        if (scrollY <= topZone) {
+            tuck = false;
+        } else if (dy > 0) {
+            tuck = true;
+        } else if (dy < 0) {
+            tuck = false;
+        } else {
+            return;
+        }
+        if (tuck == mWatchFabTucked) {
+            return;
+        }
+        mWatchFabTucked = tuck;
+        mWatchFab.animate().cancel();
+        mWatchFab.animate().scaleX(tuck ? 0f : 1f).scaleY(tuck ? 0f : 1f)
+                .setDuration(tuck ? 120 : 160).start();
+    }
+
     private void liftWatchFab(float shown) {
         View bar = findViewById(R.id.comments_compose_bar);
         if (mWatchFab != null && bar != null) {
