@@ -44,6 +44,7 @@ public final class CrashHandler implements Thread.UncaughtExceptionHandler {
         try {
             String report = build(thread, error);
             write(mApp, report);
+            ErrorLog.add(mApp, "CRASH\n" + versionLine(mApp) + "\n" + report);
             Intent intent = new Intent(mApp, CrashActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
                     .putExtra(EXTRA_REPORT, report.length() > 60_000 ? report.substring(0, 60_000) : report);

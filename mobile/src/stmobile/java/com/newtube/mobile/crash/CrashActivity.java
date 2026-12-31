@@ -23,13 +23,22 @@ import android.widget.Toast;
  * only framework views, so it works even when the app's own start-up is what failed.
  */
 public final class CrashActivity extends Activity {
+    private static final String EXTRA_LOG = "log";
     private String mReport = "";
+    private boolean mLogMode;
+
+    /** The saved error log, from Settings. */
+    public static void openLog(Context context) {
+        context.startActivity(new Intent(context, CrashActivity.class).putExtra(EXTRA_LOG, true));
+    }
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        String extra = getIntent().getStringExtra(CrashHandler.EXTRA_REPORT);
-        mReport = CrashHandler.versionLine(this) + "\n" + (extra != null ? extra : "(no report)");
+        mLogMode = getIntent().getBooleanExtra(EXTRA_LOG, false);
+        String extra = mLogMode ? ErrorLog.read(this) : getIntent().getStringExtra(CrashHandler.EXTRA_REPORT);
+        mReport = CrashHandler.versionLine(this) + "\n"
+                + (extra != null && !extra.isEmpty() ? extra : "(no errors recorded)");
         float dp = getResources().getDisplayMetrics().density;
 
         LinearLayout root = new LinearLayout(this);
@@ -39,7 +48,7 @@ public final class CrashActivity extends Activity {
         root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
 
         TextView title = new TextView(this);
-        title.setText("MeeTube crashed");
+        title.setText(mLogMode ? "MeeTube error log" : "MeeTube crashed");
         title.setTextColor(Color.WHITE);
         title.setTextSize(22);
         title.setTypeface(Typeface.DEFAULT_BOLD);
@@ -74,7 +83,10 @@ public final class CrashActivity extends Activity {
         buttons.setPadding(0, (int) (12 * dp), 0, 0);
         buttons.addView(button("Copy", v -> copy()), weight());
         buttons.addView(button("Share", v -> share()), weight());
-        buttons.addView(button("Restart", v -> restart()), weight());
+        buttons.addView(mLogMode ? button("Clear", v -> {
+            ErrorLog.clear(this);
+            finish();
+        }) : button("Restart", v -> restart()), weight());
         root.addView(buttons);
 
         setContentView(root);
@@ -121,6 +133,10 @@ public final class CrashActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (mLogMode) {
+            finish();
+            return;
+        }
         restart();
     }
 }
