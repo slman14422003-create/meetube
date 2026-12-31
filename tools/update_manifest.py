@@ -18,6 +18,7 @@ translator fails falls back to English in the app. Usage (release.yml runs it on
 """
 import argparse
 import json
+import os
 import pathlib
 import re
 import sys
@@ -25,7 +26,7 @@ import urllib.parse
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-REPO = "slman14422003-create/meetube"
+REPO = os.environ.get("GITHUB_REPOSITORY", "slman14422003-create/meetube")
 # The updater walks Build.SUPPORTED_ABIS in order and takes the first ABI with a list here, so an x86_64
 # phone (whose list ends in arm64-v8a, then armeabi-v7a) lands on the arm64 APK, and anything else on
 # the universal one. x86_64 is listed so a release that builds that APK is picked up without a change.
