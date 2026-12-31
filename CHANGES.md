@@ -1,4 +1,4 @@
-# Icon "Theme colors" (follows wallpaper / light-dark) and a new launch animation (LaunchSplash; not built yet)
+# Icon "Theme colors" (follows wallpaper / light-dark); previous launch animation kept
 
 # Release: one update channel per ABI (UpdateChannel, tools/channel_release.py, release.yml; not run yet)
 
