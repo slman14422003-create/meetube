@@ -54,7 +54,7 @@ project.ext {
 
     cronetApiVersion = '143.7445.0'
     cronetOkHttpVersion = '0.1.1'
-    media3Version = '1.10.1'
+    media3Version = '1.11.2'
     
     espressoVersion = '3.7.0'
     retrofitVersion = '3.0.0'
