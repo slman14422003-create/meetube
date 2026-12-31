@@ -570,6 +570,7 @@ public class MobilePlaybackActivity extends MobileActivity
     private boolean mBackgroundAudioMode;
     /** MEETUBE(audio-only): the headphones button is on - the video track stays dropped on screen too. */
     private boolean mAudioOnly;
+    private LockScreenOverlay mLockScreen;
     /** MEETUBE(audio-only): the live session's state, for the mini card's headphones button. */
     public static volatile boolean sAudioOnly;
     static final String EXTRA_AUDIO_TOGGLE = "toggle";
@@ -668,6 +669,34 @@ public class MobilePlaybackActivity extends MobileActivity
         setupVideoSurface();
         setupControls();
         setupWatchContent();
+        mLockScreen = new LockScreenOverlay(this, new LockScreenOverlay.Host() {
+            @Override public boolean eligible() {
+                return mAudioOnly && mExoPlayerController != null && mExoPlayerController.getPlayWhenReady()
+                        && !mIsInPip && !isFinishing() && !isPlayerSheetShown()
+                        && LockScreenOverlay.isEnabled(MobilePlaybackActivity.this);
+            }
+            @Override public Video video() { return getVideo(); }
+            @Override public boolean playing() {
+                return mExoPlayerController != null && mExoPlayerController.getPlayWhenReady();
+            }
+            @Override public long positionMs() {
+                return mExoPlayerController != null ? getPositionMs() : 0;
+            }
+            @Override public long durationMs() {
+                return mExoPlayerController != null ? getDurationMs() : 0;
+            }
+            @Override public void toggle() { togglePlayPause(); }
+            @Override public void next() {
+                if (mPresenter != null) {
+                    mPresenter.onNextClicked();
+                }
+            }
+            @Override public void previous() {
+                if (mPresenter != null) {
+                    mPresenter.onPreviousClicked();
+                }
+            }
+        });
 
         int orientation = layoutOrientation();
         applyWatchLayoutForOrientation(orientation);
@@ -1746,6 +1775,9 @@ public class MobilePlaybackActivity extends MobileActivity
             // The floating fullscreen button sat on the cards' duration badges while the page
             // moved under it: it tucks away scrolling down and comes back scrolling up or at the top.
             updateWatchFabForScroll(scrollY, oldY);
+            if (mAmbient != null) {
+                mAmbient.noteScroll(); // no frame read-back on the main thread mid-scroll
+            }
             int distanceToBottom = child.getBottom() - (v.getHeight() + scrollY);
             if (distanceToBottom <= SUGGESTIONS_PAGE_THRESHOLD_PX) {
                 maybePageSuggestions();
@@ -2378,6 +2410,9 @@ public class MobilePlaybackActivity extends MobileActivity
         PlayerTransitionBridge.LaunchSnapshot launch = PlayerTransitionBridge.take();
 
         mIsResumed = true;
+        if (mLockScreen != null) {
+            mLockScreen.onResume();
+        }
         applyAmbientSetting(); // MEETUBE(ambient): the Settings switch, read on every resume
         if (mControlsVisible && !isPlayerSheetShown()) {
             // NEWTUBE(sheet-landscape): back from a picker screen (Repeat, Zoom...) that held the
@@ -2531,6 +2566,9 @@ public class MobilePlaybackActivity extends MobileActivity
         }
 
         mIsResumed = false;
+        if (mLockScreen != null) {
+            mLockScreen.onPause();
+        }
         if (mAmbient != null) {
             mAmbient.stop();
         }
@@ -2643,6 +2681,9 @@ public class MobilePlaybackActivity extends MobileActivity
 
     @Override
     protected void onDestroy() {
+        if (mLockScreen != null) {
+            mLockScreen.onDestroy();
+        }
         if (mShorts != null) {
             mShorts.releasePeek();
         }
@@ -4479,6 +4520,9 @@ public class MobilePlaybackActivity extends MobileActivity
      */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (mLockScreen != null && mLockScreen.isShown()) {
+            return super.dispatchKeyEvent(event);
+        }
         if (CastVolumeKeys.onDispatchKeyEvent(this, event)) {
             return true;
         }
@@ -7522,6 +7566,9 @@ public class MobilePlaybackActivity extends MobileActivity
 
     @Override
     public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        if (mLockScreen != null && mLockScreen.isShown()) {
+            return super.dispatchTouchEvent(event); // only the lock screen's own views
+        }
         int action = event.getActionMasked();
         if (mPlayerLocked) {
             // MEETUBE(lock, issue #98): a locked player answers only its unlock button - no swipe,

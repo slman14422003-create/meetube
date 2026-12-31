@@ -62,6 +62,7 @@ public final class AmbientGlow implements Runnable {
     @Nullable
     private View mFillHost;
     private boolean mRunning;
+    private long mScrolledAt;
     @Nullable
     private SurfaceView mSurface;
     private boolean mCopying;
@@ -101,6 +102,10 @@ public final class AmbientGlow implements Runnable {
         if (column != null) {
             column.setBackground(mSideGlow);
         }
+    }
+
+    void noteScroll() {
+        mScrolledAt = android.os.SystemClock.uptimeMillis();
     }
 
     void start() {
@@ -151,6 +156,10 @@ public final class AmbientGlow implements Runnable {
     @Override
     public void run() {
         if (!mRunning) {
+            return;
+        }
+        if (android.os.SystemClock.uptimeMillis() - mScrolledAt < 400) {
+            mHost.postDelayed(this, 500);
             return;
         }
         boolean fill = mFillHost != null && mFillHost.isShown();

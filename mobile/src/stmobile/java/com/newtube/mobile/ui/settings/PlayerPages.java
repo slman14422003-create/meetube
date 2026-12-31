@@ -316,6 +316,10 @@ final class PlayerPages {
         List<SettingsRow> rows = new ArrayList<>();
         PlayerTweaksData tweaks = PlayerTweaksData.instance(context);
 
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_lock_player),
+                context.getString(R.string.mobile_settings_lock_player_summary),
+                () -> com.newtube.mobile.ui.playback.LockScreenOverlay.isEnabled(context),
+                on -> com.newtube.mobile.ui.playback.LockScreenOverlay.setEnabled(context, on)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_loudness),
                 context.getString(R.string.mobile_settings_loudness_summary),
                 tweaks::isPlayerAutoVolumeEnabled, tweaks::setPlayerAutoVolumeEnabled));
@@ -793,6 +797,9 @@ final class PlayerPages {
         MediaServiceData serviceData = MediaServiceData.instance();
 
         rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_advanced_note)));
+        rows.add(SettingsRow.action(context.getString(R.string.mobile_settings_error_log),
+                context.getString(R.string.mobile_settings_error_log_summary),
+                page -> com.newtube.mobile.crash.CrashActivity.openLog(page.requireContext())));
 
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_streaming)));
         rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_buffer))

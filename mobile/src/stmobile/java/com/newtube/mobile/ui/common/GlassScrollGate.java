@@ -8,8 +8,8 @@ import androidx.recyclerview.widget.RecyclerView;
  * (they draw their plain tint), and brings it back when the list slows down or stops.
  */
 public final class GlassScrollGate extends RecyclerView.OnScrollListener {
-    private static final float FAST_DP_PER_FRAME = 28f;
-    private static final long RESUME_MS = 120;
+    private static final float FAST_DP_PER_FRAME = 14f;
+    private static final long RESUME_MS = 180;
 
     private final GlassSource mSource;
     private final float mFastPx;
@@ -27,7 +27,7 @@ public final class GlassScrollGate extends RecyclerView.OnScrollListener {
 
     @Override
     public void onScrolled(@NonNull RecyclerView list, int dx, int dy) {
-        if (Math.abs(dy) > mFastPx && list.getScrollState() == RecyclerView.SCROLL_STATE_SETTLING) {
+        if (Math.abs(dy) > mFastPx && list.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) {
             list.removeCallbacks(mResume);
             mSource.setScrollPaused(true);
             list.postDelayed(mResume, RESUME_MS);
@@ -36,7 +36,7 @@ public final class GlassScrollGate extends RecyclerView.OnScrollListener {
 
     @Override
     public void onScrollStateChanged(@NonNull RecyclerView list, int state) {
-        if (state == RecyclerView.SCROLL_STATE_IDLE || state == RecyclerView.SCROLL_STATE_DRAGGING) {
+        if (state == RecyclerView.SCROLL_STATE_IDLE) {
             list.removeCallbacks(mResume);
             mSource.setScrollPaused(false);
         }
