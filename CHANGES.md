@@ -1,3 +1,11 @@
+# Media3 1.10.1 -> 1.11.2 (not built or run; to undo: SharedModules/constants.gradle and SabrMediaSource DummyTrackOutput)
+
+# Lock screen, error log, scroll (not built or run yet)
+
+- New LockScreenOverlay: player over the lock screen in audio-only mode (Settings > Audio).
+- New ErrorLog: crashes and playback errors, Settings > Advanced > Error log.
+- GlassScrollGate also pauses blur on fast finger drags; AmbientGlow skips frame reads while scrolling.
+
 # MeeTube changes (copy each file over the original at the same path)
 
 1. mobile/src/stmobile/java/com/newtube/mobile/ui/browse/HomeRowsAdapter.java
