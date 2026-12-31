@@ -1,3 +1,7 @@
+# Icon "Theme colors" (follows wallpaper / light-dark) and a new launch animation (LaunchSplash; not built yet)
+
+# Release: one update channel per ABI (UpdateChannel, tools/channel_release.py, release.yml; not run yet)
+
 # Media3 1.10.1 -> 1.11.2 (not built or run; to undo: SharedModules/constants.gradle and SabrMediaSource DummyTrackOutput)
 
 # Lock screen, error log, scroll (not built or run yet)
