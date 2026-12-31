@@ -156,7 +156,7 @@ public final class AppUpdates implements AppUpdateCheckerListener {
             return new String[] {override};
         }
 
-        return context.getResources().getStringArray(R.array.update_urls);
+        return UpdateChannel.urls(context, context.getResources().getStringArray(R.array.update_urls));
     }
 
     /** First run after an update we handed to the installer: remember to say so, once. */

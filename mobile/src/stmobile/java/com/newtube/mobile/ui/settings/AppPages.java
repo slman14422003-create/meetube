@@ -162,6 +162,7 @@ final class AppPages {
                         AppIcon.STARRY_NIGHT)
                 .option(context.getString(R.string.mobile_app_icon_gta_vi), R.mipmap.app_icon_gta_vi, AppIcon.VICE_CITY)
                 .option(context.getString(R.string.mobile_app_icon_youtube), R.mipmap.app_icon_youtube, AppIcon.YOUTUBE)
+                .option(context.getString(R.string.mobile_app_icon_theme), R.mipmap.app_icon_theme, AppIcon.THEME)
                 .bind(() -> AppIcon.current(context), icon -> AppIcon.set(context, icon)),
                 88, 8,
                 Tiles.ICON, Tiles.ICON, Tiles.ICON, Tiles.ICON, Tiles.ICON, Tiles.ICON, Tiles.ICON, Tiles.ICON,
