@@ -5,4 +5,5 @@
     <string name="mobile_settings_lock_player">شاشة قفل المشغّل</string>
     <string name="mobile_settings_lock_player_summary">تعرض المشغّل فوق شاشة القفل عند قفل الهاتف في وضع الصوت</string>
     <string name="mobile_lock_swipe">اسحب للأعلى لفتح القفل</string>
+    <string name="mobile_app_icon_theme">ألوان الثيم</string>
 </resources>

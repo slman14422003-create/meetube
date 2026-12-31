@@ -5,4 +5,5 @@
     <string name="mobile_settings_lock_player">Music lock screen</string>
     <string name="mobile_settings_lock_player_summary">Shows the player over the lock screen when you lock the phone in audio-only mode</string>
     <string name="mobile_lock_swipe">Swipe up to unlock</string>
+    <string name="mobile_app_icon_theme">Theme colors</string>
 </resources>
