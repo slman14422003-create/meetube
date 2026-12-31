@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_settings_error_log">Error log</string>
+    <string name="mobile_settings_error_log_summary">Crashes and playback errors, to copy or share</string>
+    <string name="mobile_settings_lock_player">Music lock screen</string>
+    <string name="mobile_settings_lock_player_summary">Shows the player over the lock screen when you lock the phone in audio-only mode</string>
+    <string name="mobile_lock_swipe">Swipe up to unlock</string>
+</resources>
